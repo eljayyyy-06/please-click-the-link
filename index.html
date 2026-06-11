@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday ❤️</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    html, body {
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, #9f94ff 0%, transparent 35%),
+        radial-gradient(circle at bottom right, #70fff3 0%, transparent 35%),
+        linear-gradient(135deg, #fff0f6, #fff8df);
+    }
+
+    .flame {
+      clip-path: polygon(
+        50% 0%,
+        70% 20%,
+        85% 50%,
+        70% 80%,
+        50% 100%,
+        30% 80%,
+        15% 50%,
+        30% 20%
+      );
+      animation: flicker 0.8s infinite alternate;
+      box-shadow: 0 0 25px orange;
+      transition: opacity 0.5s ease;
+    }
+
+    @keyframes flicker {
+      from { transform: scale(1) rotate(-2deg); }
+      to { transform: scale(1.08) rotate(2deg); }
+    }
+
+    body.transitioning {
+      opacity: 0;
+      transform: scale(0.98);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .heart {
+      position: fixed;
+      bottom: -20px;
+      color: pink;
+      font-size: 20px;
+      animation: floatUp linear forwards;
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(-110vh) scale(1.6); opacity: 0; }
+    }
+
+    .trail-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      font-size: 14px;
+      animation: sparkleFade 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+    }
+
+    @keyframes sparkleFade {
+      0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--mx), var(--my)) scale(0.3) rotate(180deg); opacity: 0; }
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 15px 45px rgba(255, 120, 170, 0.12);
+      container-type: inline-size; 
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 🎁 ENLARGED TOP-VIEW GIFT BOX SETUP */
+    @keyframes boxFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .topview-gift-box {
+      position: relative;
+      width: 450px; 
+      height: 450px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      border-radius: 36px;
+      box-shadow: 
+        inset 0 0 25px rgba(255, 255, 255, 0.5),
+        0 30px 60px rgba(0, 0, 0, 0.05);
+      animation: boxFloat 3.5s ease-in-out infinite;
+      overflow: visible;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
+    }
+
+    .ribbon-v {
+      position: absolute;
+      top: 0; left: 50%;
+      width: 40px; height: 100%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 50%, #0284c7 100%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.6s ease;
+    }
+
+    .ribbon-h {
+      position: absolute;
+      top: 50%; left: 0;
+      width: 100%; height: 40px;
+      transform: translateY(-50%);
+      background: linear-gradient(180deg, #0284c7 0%, #38bdf8 50%, #0284c7 100%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.6s ease;
+    }
+
+    .picture-bow-container {
+      position: absolute;
+      top: 60%;
+      left: 50%;
+      width: 220px;
+      height: 220px;
+      object-fit: contain;
+      transform: translate(-50%, -50%);
+      z-index: 40;
+      pointer-events: none;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+    }
+
+    .topview-gift-box.unwrapping {
+      transform: scale(1.12);
+      opacity: 0;
+    }
+    .topview-gift-box.unwrapping .ribbon-v {
+      transform: translateX(-50%) scaleY(0);
+    }
+    .topview-gift-box.unwrapping .ribbon-h {
+      transform: translateY(-50%) scaleX(0);
+    }
+    .topview-gift-box.unwrapping .picture-bow-container {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+    }
+
+    /* 🎂 Fluid 3D Cake Platform Layout */
+    @keyframes cakeFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .cake-3d {
+      animation: cakeFloat 3s ease-in-out infinite;
+      font-size: clamp(9px, 2.3cqw, 16px); 
+      width: 100%;
+      max-width: 24rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cake-layer {
+      position: relative;
+      border-radius: 2em;
+      overflow: visible;
+      box-shadow:
+        inset 5px 6px 12px rgba(255, 255, 255, 0.6),
+        inset -8px -8px 16px rgba(0, 0, 0, 0.12),
+        0 12px 25px rgba(255, 105, 180, 0.15);
+    }
+
+    .cake-top { 
+      background: linear-gradient(135deg, #5c59fc 0%, #b2cbfa 100%); 
+      width: 16em;
+      height: 6.5em;
+    }
+
+    .cake-bottom { 
+      background: linear-gradient(135deg, #5c59fc 0%, #b2cbfa 100%); 
+      width: 21em;
+      height: 9em;
+      margin-top: -0.2em;
+    }
+
+    .frosting {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 3em;
+      display: flex; justify-content: space-between; padding: 0 0.2em;
+    }
+
+    .frosting span {
+      width: 3.6em; height: 3.6em;
+      background: #fff6fb; border-radius: 50%; margin-top: -1.5em;
+      box-shadow: 
+        inset 2px 2px 4px rgba(255, 255, 255, 0.8),
+        inset 0 -4px 4px rgba(255,182,193,0.4);
+    }
+
+    .cream {
+      position: absolute; width: 1.5em; height: 1.5em;
+      background: white; border-radius: 50%;
+      box-shadow: inset 2px 2px 4px rgba(255,255,255,1), inset -1px -2px 3px rgba(0,0,0,0.1);
+    }
+
+    .sprinkle {
+      position: absolute; width: 0.7em; height: 0.3em;
+      border-radius: 0.3em; transform: rotate(25deg);
+      box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .cherry {
+      position: absolute; width: 1.3em; height: 1.3em;
+      background: #2563eb; border-radius: 50%;
+      box-shadow: inset 2px 2px 4px rgba(255,255,255,0.4), inset -2px -2px 5px rgba(0,0,0,0.3);
+    }
+
+    .cherry::before {
+      content: ""; position: absolute;
+      width: 0.15em; height: 0.9em;
+      background: #5aa469; left: 0.55em; top: -0.7em;
+    }
+
+    .cake-shadow {
+      width: 21em; height: 1.8em;
+      background: rgba(0,0,0,0.1); border-radius: 50%;
+      filter: blur(8px); margin-top: -0.2em;
+    }
+
+    .candle-container {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      top: -7.5em; display: flex; gap: 2em; z-index: 30;
+    }
+
+    .candle-stick {
+      width: 1.8em; height: 5em; border-radius: 1em;
+      background: linear-gradient(90deg, #ffffff 30%, #dbeafe 70%, #bfdbfe 100%);
+      box-shadow: inset 1px 0 3px rgba(255,255,255,0.8), 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .candle-flame-wrapper {
+      width: 1.5em; height: 2.5em;
+    }
+
+    .pin-dot {
+      width: 13px; height: 13px;
+      border: 1px solid rgba(60, 60, 67, 0.6); border-radius: 50%;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .pin-dot.filled {
+      background-color: rgba(60, 60, 67, 0.85);
+      border-color: rgba(60, 60, 67, 0.85);
+    }
+
+    .glass-3d-key {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.15) 100%);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255, 255, 255, 0.6);
+      border-left: 1px solid rgba(255, 255, 255, 0.6);
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 300; color: #1c1c1e;
+      box-shadow: inset 1px 2px 4px rgba(255, 255, 255, 0.5), 0 6px 12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.08s ease, background 0.08s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    .glass-3d-key:active {
+      transform: translateY(3px) scale(0.97);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.05) 100%);
+    }
+
+    .action-btn {
+      font-family: -apple-system, sans-serif;
+      transition: transform 0.1s ease, opacity 0.1s ease;
+    }
+    .action-btn:active { transform: scale(0.92); opacity: 0.6; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake-error { animation: shake 0.35s ease-in-out; }
+  </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center px-4 py-6 relative">
+
+  <div id="hearts"></div>
+
+  <audio id="birthdaySong">
+    <source src="./bday.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="relative z-10 w-full max-w-[480px] flex flex-col items-center justify-center">
+    
+    <div id="giftScreen" class="w-full flex flex-col items-center text-center transition-all duration-500 opacity-100 scale-100 select-none">
+      <h2 class="text-2xl sm:text-3xl font-bold text-sky-500 mb-1 tracking-wide drop-shadow-sm">You have a Gift! 🌸</h2>
+      <p class="text-xs sm:text-sm text-gray-500 mb-8 font-medium">Tap the gift box below to open it baby...</p>
+      
+      <div id="targetBox" class="topview-gift-box cursor-pointer active:scale-95 mx-auto max-w-[85vw] max-h-[85vw] sm:w-[450px] sm:h-[450px]" onclick="unwrapGift()">
+        <div class="ribbon-v"></div>
+        <div class="ribbon-h"></div>
+        
+        <img src="bow.png" alt="Gift Ribbon Bow" class="picture-bow-container w-[48%] h-[48%]" />
+      </div>
+    </div>
+
+    <div id="cakeScreen" class="w-full hidden opacity-0 scale-95 glass-card rounded-[28px] sm:rounded-[40px] px-6 py-10 md:px-14 md:py-12 text-center flex flex-col items-center overflow-hidden transition-all duration-500">
+      <h1 class="text-2xl sm:text-4xl font-bold text-blue-500 mb-4 animate-pulse leading-tight">
+        Happy Birthday Justin! 🎉
+      </h1>
+
+      <p id="statusText" class="text-gray-600 text-sm sm:text-base mb-24 sm:mb-28 font-medium px-2 leading-relaxed max-w-[90%]">
+        🎵 Song started! Please allow Microphone access so you can blow your cake candle 💖
+      </p>
+
+      <div class="w-full flex justify-center items-center">
+        <div class="cake-3d relative flex flex-col items-center">
+          
+          <div class="candle-container">
+            <div class="flex flex-col items-center">
+              <div class="flame candle-flame-wrapper bg-orange-400"></div>
+              <div class="candle-stick"></div>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="flame candle-flame-wrapper bg-orange-400"></div>
+              <div class="candle-stick"></div>
+            </div>
+            <div class="flex flex-col items-center">
+              <div id="mainFlame" class="flame candle-flame-wrapper bg-orange-400"></div>
+              <div class="candle-stick"></div>
+            </div>
+          </div>
+
+          <div class="cake-layer cake-top">
+            <div class="frosting"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="cream" style="top: 2.8em; left: 2.5em;"></div>
+            <div class="cream" style="top: 3.8em; left: 7em;"></div>
+            <div class="cream" style="top: 2.2em; right: 3em;"></div>
+            <div class="sprinkle bg-pink-500" style="top: 3.2em; left: 5em;"></div>
+            <div class="sprinkle bg-yellow-400" style="top: 3.8em; left: 10em;"></div>
+            <div class="sprinkle bg-blue-400" style="top: 2.8em; right: 5em;"></div>
+          </div>
+
+          <div class="cake-layer cake-bottom">
+            <div class="frosting"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="cream" style="bottom: 2em; left: 3em;"></div>
+            <div class="cream" style="bottom: 3.2em; left: 8.5em;"></div>
+            <div class="cream" style="bottom: 2.5em; right: 5em;"></div>
+            <div class="cherry" style="top: 4em; left: 4em;"></div>
+            <div class="cherry" style="top: 5em; right: 4em;"></div>
+            <div class="sprinkle bg-pink-500" style="top: 5em; left: 7.5em;"></div>
+            <div class="sprinkle bg-yellow-400" style="top: 6em; left: 11.5em;"></div>
+            <div class="sprinkle bg-blue-400" style="top: 4.5em; right: 8.5em;"></div>
+          </div>
+
+          <div class="cake-shadow"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pinScreen" class="w-full hidden opacity-0 scale-95 glass-card rounded-[28px] sm:rounded-[40px] px-6 py-10 md:px-14 md:py-12 text-center flex flex-col items-center overflow-hidden transition-all duration-500">
+      <h2 style="font-family: -apple-system, BlinkMacSystemFont, sans-serif;" class="text-xl font-normal tracking-wide text-gray-800 mb-1">Enter Passcode</h2>
+      <p id="pinInstructions" class="text-xs text-gray-400 mb-2 font-light">Input the 4-digit code to reveal surprises</p>
+      
+      <p style="font-family: -apple-system, BlinkMacSystemFont, sans-serif;" class="text-xs tracking-wide font-medium italic text-sky-600 bg-white/40 px-5 py-1.5 rounded-full border border-white/40 mb-8 shadow-sm">
+        Clue: The date of our very first meetup... 🗓️❤️
+      </p>
+      
+      <div id="dotsContainer" class="flex gap-4 justify-center mb-10">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-y-4 gap-x-6 w-full max-w-[250px] justify-center select-none mb-4 pb-2">
+        <button class="glass-3d-key h-[68px] w-[68px] rounded-full text-3xl flex items-center justify-center" onclick="pressKey('1')">1</button>
+        <button class="glass-3d-key h-[68px] w-[68px] rounded-full text-3xl flex items-center justify-center" onclick="pressKey('2')">2</button>
+        <button class="glass-3d-key h-[68px] w-[68px] rounded-full text-3xl flex items-center justify-center" onclick="pressKey('3')">3</button>
+        
+        <button class="glass-3d-key h-[68px] w-[68px] rounded-full text-3xl flex items-center justify-center" onclick="pressKey('4')">4</button>
+        <button class="glass-3d-key h-[68px] w-[68px] rounded-full text-3xl flex items-center justify-center" onclick="pressKey('5')">5</button>
+        <button class="glass-3d-key h-[68px] w-[68px] rounded-full text-3xl flex items-center justify-center" onclick="pressKey('6')">6</button>
+        
+        <button class="glass-3d-key h-[68px] w-[68px] rounded-full text-3xl flex items-center justify-center" onclick="pressKey('7')">7</button>
+        <button class="glass-3d-key h-[68px] w-[68px] rounded-full text-3xl flex items-center justify-center" onclick="pressKey('8')">8</button>
+        <button class="glass-3d-key h-[68px] w-[68px] rounded-full text-3xl flex items-center justify-center" onclick="pressKey('9')">9</button>
+        
+        <button class="action-btn h-[68px] w-[68px] text-xs font-light text-gray-600 flex items-center justify-center" onclick="clearPIN()">Cancel</button>
+        <button class="glass-3d-key h-[68px] w-[68px] rounded-full text-3xl flex items-center justify-center" onclick="pressKey('0')">0</button>
+        <button class="action-btn h-[68px] w-[68px] text-xs font-light text-gray-600 flex items-center justify-center" onclick="backspacePIN()">Delete</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const CORRECT_PIN = "1203"; 
+    let currentInput = "";
+
+    const birthdaySong = document.getElementById("birthdaySong");
+    const statusText = document.getElementById("statusText");
+    
+    const giftScreen = document.getElementById("giftScreen");
+    const cakeScreen = document.getElementById("cakeScreen");
+    const pinScreen = document.getElementById("pinScreen");
+    const dotsContainer = document.getElementById("dotsContainer");
+    const targetBox = document.getElementById("targetBox");
+
+    let blown = false;
+    let canBlow = false;
+    
+    // Audio context initialization
+    let audioCtx = null;
+
+    // Generates a dynamic click audio effect instantly on tap
+    function playClickSound() {
+      try {
+        // Initialize or wake up AudioContext explicitly on key tap
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        
+        // Force state tracking to bypass active mobile browser audio limits
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.type = 'sine';
+        // Sharp high frequency drop creates a realistic physical keypad button click snap
+        osc.frequency.setValueAtTime(700, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.05);
+        
+        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+        
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {
+        console.error("Web Audio fallback engine click execution failed:", e);
+      }
+    }
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.animationDuration = (3 + Math.random() * 4) + "s";
+      heart.style.fontSize = (15 + Math.random() * 20) + "px";
+
+      document.body.appendChild(heart);
+      setTimeout(() => { heart.remove(); }, 7000);
+    }
+    setInterval(createHeart, 350);
+
+    const trailSymbols = ["✨", "❤️", "🌸", "⭐", "▫️"];
+    function spawnParticle(x, y) {
+      const particle = document.createElement("div");
+      particle.className = "trail-particle";
+      particle.innerHTML = trailSymbols[Math.floor(Math.random() * trailSymbols.length)];
+      particle.style.left = x + "px";
+      particle.style.top = y + "px";
+      
+      const mx = (Math.random() - 0.5) * 60 + "px";
+      const my = (Math.random() - 0.5) * 60 - 30 + "px"; 
+      particle.style.setProperty("--mx", mx);
+      particle.style.setProperty("--my", my);
+
+      document.body.appendChild(particle);
+      setTimeout(() => { particle.remove(); }, 800);
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      if (Math.random() < 0.22) spawnParticle(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      if (Math.random() < 0.25 && e.touches.length > 0) {
+        spawnParticle(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    });
+
+    function unwrapGift() {
+      // Initialize AudioContext early right when user taps the gift to prepare browser permissions
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      
+      targetBox.classList.add("unwrapping");
+
+      setTimeout(() => {
+        confetti({
+          particleCount: 120,
+          spread: 70,
+          origin: { y: 0.55 }
+        });
+
+        giftScreen.classList.add("opacity-0", "scale-95");
+        
+        setTimeout(() => {
+          giftScreen.classList.add("hidden");
+          cakeScreen.classList.remove("hidden");
+          setTimeout(() => {
+            cakeScreen.classList.remove("opacity-0", "scale-95");
+            cakeScreen.classList.add("opacity-100", "scale-100");
+            setupMic();
+          }, 50);
+        }, 400);
+      }, 500);
+    }
+
+    async function setupMic() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        birthdaySong.volume = 1;
+        await birthdaySong.play();
+
+        birthdaySong.addEventListener("ended", () => {
+          canBlow = true;
+          statusText.innerHTML = "🎂 Now blow the candle into the mic baby 💨";
+          statusText.classList.add("text-pink-500", "animate-pulse");
+        });
+
+        const audioContext = new AudioContext();
+        if (audioContext.state === "suspended") {
+          await audioContext.resume();
+        }
+        audioCtx = audioContext;
+
+        const microphone = audioContext.createMediaStreamSource(stream);
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 512;
+        microphone.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        let lastVolume = 0;
+
+        function detectBlow() {
+          analyser.getByteFrequencyData(dataArray);
+          let volume = 0;
+          for (let i = 0; i < dataArray.length; i++) {
+            volume += dataArray[i];
+          }
+          volume = volume / dataArray.length;
+          const difference = volume - lastVolume;
+
+          if (volume > 45 && difference > 12 && !blown && canBlow) {
+            blown = true;
+
+            document.querySelectorAll(".flame").forEach(f => {
+              f.style.opacity = "0";
+            });
+
+            confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 } });
+            statusText.innerHTML = "🎉 Wish granted! now one small step... ❤️";
+
+            setTimeout(() => {
+              cakeScreen.classList.add("opacity-0", "scale-95");
+              setTimeout(() => {
+                cakeScreen.classList.add("hidden");
+                pinScreen.classList.remove("hidden");
+                setTimeout(() => {
+                  pinScreen.classList.remove("opacity-0", "scale-95");
+                  pinScreen.classList.add("opacity-100", "scale-100");
+                }, 50);
+              }, 500);
+            }, 1800);
+          }
+
+          lastVolume = volume;
+          if(!blown) {
+            requestAnimationFrame(detectBlow);
+          }
+        }
+        detectBlow();
+
+      } catch (err) {
+        alert("Microphone permission is required to analyze blowing sounds.");
+        console.error(err);
+      }
+    }
+
+    function pressKey(num) {
+      playClickSound();
+      if (currentInput.length >= 4) return;
+      currentInput += num;
+      updateVisualDots();
+
+      if (currentInput.length === 4) {
+        setTimeout(verifyPIN, 220);
+      }
+    }
+
+    // Fixed clear and backspace to play sound perfectly too
+    function clearPIN() {
+      playClickSound();
+      currentInput = "";
+      updateVisualDots();
+    }
+
+    function backspacePIN() {
+      playClickSound();
+      currentInput = currentInput.slice(0, -1);
+      updateVisualDots();
+    }
+
+    function updateVisualDots() {
+      const dots = dotsContainer.querySelectorAll(".pin-dot");
+      dots.forEach((dot, index) => {
+        if (index < currentInput.length) {
+          dot.classList.add("filled");
+        } else {
+          dot.classList.remove("filled");
+        }
+      });
+    }
+
+    function verifyPIN() {
+      const instructions = document.getElementById("pinInstructions");
+
+      if (currentInput === CORRECT_PIN) {
+        instructions.innerHTML = "🔓 Code Accepted!";
+        instructions.className = "text-xs text-emerald-600 font-medium mb-2";
+
+        confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+
+        setTimeout(() => {
+          goToMemories();
+        }, 1000);
+
+      } else {
+        dotsContainer.classList.add("shake-error");
+        instructions.innerHTML = "❌ Incorrect password code. Try again baby!";
+        instructions.className = "text-xs text-rose-500 font-medium mb-2";
+        
+        setTimeout(() => {
+          dotsContainer.classList.remove("shake-error");
+          clearPIN();
+        }, 350);
+      }
+    }
+
+    function goToMemories() {
+      document.body.classList.add("transitioning");
+      setTimeout(() => {
+        window.location.href = "next.html";
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

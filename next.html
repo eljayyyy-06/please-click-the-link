@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Birthday Surprise 💖</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    html, body{
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      /* 🏛️ Set elegant Times New Roman globally */
+      font-family: 'Times New Roman', Times, serif;
+    }
+
+    body{
+      min-height: 100vh;
+      /* 🌸 Clean, bright Light Pink and Blue gradient with glowing corner accents */
+      background:
+      radial-gradient(circle at top left, rgba(255, 182, 193, 0.4) 0%, transparent 40%),
+      radial-gradient(circle at bottom right, rgba(147, 197, 253, 0.4) 0%, transparent 40%),
+      linear-gradient(135deg, #fff0f6 0%, #ffe3ec 35%, #e0f2fe 70%, #dbeafe 100%);
+    }
+
+    /* 🔒 Disable scroll at start */
+    body.lock-scroll{
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* 💖 Floating hearts (Background ambient) */
+    .heart {
+      position: fixed;
+      bottom: -20px;
+      color: pink;
+      font-size: 20px;
+      animation: floatUp linear forwards;
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+    }
+
+    /* 💥 Click/Tap Heart Burst Particles */
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 24px;
+      user-select: none;
+      animation: heartBurst 1s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+    }
+
+    @keyframes heartBurst {
+      0% {
+        transform: translate(-50%, -50%) translate(0, 0) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1.4);
+        opacity: 0;
+      }
+    }
+
+    /* ✨ FIX: Custom Scrollbar Boundaries & Aesthetics */
+    .scrollable-letter {
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .scrollable-letter::-webkit-scrollbar {
+      width: 6px; 
+    }
+
+    .scrollable-letter::-webkit-scrollbar-track {
+      background: #ffe4ec;
+      border-radius: 20px;
+      margin-top: 15px;    
+      margin-bottom: 15px; 
+    }
+
+    .scrollable-letter::-webkit-scrollbar-thumb {
+      background: #56cfff;
+      border-radius: 20px;
+    }
+
+    /* 💌 3D PILLOWY ENVELOPE DESIGN */
+    .envelope-3d-body {
+      background: linear-gradient(135deg, #74efff 0%, #82b1fd 100%);
+      border-radius: 1.5rem;
+      box-shadow:
+        inset 6px 6px 14px rgba(255, 255, 255, 0.5),
+        inset -8px -8px 16px rgba(0, 0, 0, 0.15),
+        0 15px 30px rgba(59, 130, 246, 0.25);
+      position: relative;
+    }
+
+    .envelope-3d-flap {
+      position: absolute;
+      top: -2px;
+      left: 0;
+      width: 100%;
+      height: 52%;
+      background: linear-gradient(180deg, #a7f3d0 0%, #4a89ff 100%);
+      clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+      border-radius: 1.5rem 1.5rem 0 0;
+      box-shadow: inset 4px 4px 8px rgba(255, 255, 255, 0.4);
+    }
+
+    /* 🖼️ 3D PICTURE FRAME STYLE */
+    .frame-3d {
+      background: linear-gradient(135deg, #357cff 0%, #3effef 100%);
+      padding: 14px;
+      border-radius: 28px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: frameFloatBounce 3s ease-in-out infinite alternate;
+      box-shadow:
+        inset 5px 5px 10px rgba(255, 255, 255, 0.8),
+        inset -6px -6px 12px rgba(0, 0, 0, 0.12),
+        0 12px 28px rgba(0, 0, 0, 0.15);
+    }
+
+    .frame-3d:nth-child(2n) { animation-delay: 0.4s; }
+    .frame-3d:nth-child(3n) { animation-delay: 0.8s; }
+
+    .frame-3d:hover {
+      transform: scale(1.03);
+      box-shadow:
+        inset 6px 6px 12px rgba(255, 255, 255, 0.9),
+        inset -5px -5px 10px rgba(0, 0, 0, 0.08),
+        0 20px 32px rgba(59, 130, 246, 0.25); 
+    }
+
+    /* 📺 WIDESCREEN VIDEO 3D FRAME PANELS (Updated to beautiful Sky Blue) */
+    .video-section-3d {
+      background: linear-gradient(135deg, #38bdf8 0%, #bae6fd 100%);
+      padding: 16px;
+      border-radius: 32px;
+      position: relative;
+      box-shadow:
+        inset 5px 5px 12px rgba(255, 255, 255, 0.8),
+        inset -6px -6px 14px rgba(0, 0, 0, 0.1),
+        0 15px 35px rgba(56, 189, 248, 0.25);
+    }
+
+    @keyframes frameFloatBounce {
+      0% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.01); }
+      100% { transform: translateY(-12px) scale(0.99); }
+    }
+
+    /* 📺 FULLSCREEN MODAL 3D FRAME */
+    .modal-frame-3d {
+      background: linear-gradient(135deg, #357cff 0%, #3effef 100%);
+      padding: 16px;
+      border-radius: 32px;
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      box-shadow:
+        inset 6px 6px 14px rgba(255, 255, 255, 0.8),
+        inset -8px -8px 16px rgba(0, 0, 0, 0.15),
+        0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* 🔘 3D NAVIGATION BUTTONS */
+    .btn-nav-3d {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow:
+        inset 2px 2px 5px rgba(255, 255, 255, 1),
+        0 4px 0px #b5c7de,
+        0 8px 15px rgba(0, 0, 0, 0.2);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-nav-3d:hover { transform: scale(1.05); }
+
+    .btn-nav-3d:active {
+      transform: translateY(4px) scale(0.98);
+      box-shadow:
+        inset 2px 2px 5px rgba(0, 0, 0, 0.15),
+        0 0px 0px #b5c7de,
+        0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .photo-inset {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 18px;
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-photo-inset {
+      border-radius: 20px;
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.15);
+      background-color: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 🌑 MODAL BASE */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    /* ✨ Memories hidden */
+    #memoriesSection{
+      opacity: 0;
+      transform: translateY(100px);
+      pointer-events: none;
+      transition: all 1s ease;
+    }
+
+    #memoriesSection.show{
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* ⬇️ Scroll Sign */
+    #scrollSign{
+      position: fixed;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      color: #ff4fa3;
+      font-weight: bold;
+      animation: bounce 1.5s infinite;
+    }
+
+    @keyframes bounce {
+      0%,100%{ transform: translateY(-50%) translateY(0); }
+      50%{ transform: translateY(-50%) translateY(10px); }
+    }
+
+    /* 📱 DRAGGABLE ASSISTIVE TOUCH CONTAINER */
+    #assistiveTouchContainer {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      z-index: 9999;
+      touch-action: none;
+    }
+
+    /* 🎵 3D GLOSSY ASSISTIVE ORB */
+    .assistive-orb {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #357cff 0%, #3effef 100%);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      box-shadow:
+        inset 3px 3px 8px rgba(255, 255, 255, 0.8),
+        inset -4px -4px 8px rgba(0, 0, 0, 0.2),
+        0 8px 20px rgba(53, 124, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .assistive-orb:active {
+      cursor: grabbing;
+      transform: scale(0.92);
+      box-shadow:
+        inset 2px 2px 6px rgba(0, 0, 0, 0.3),
+        0 4px 10px rgba(53, 124, 255, 0.3);
+    }
+
+    /* 📻 3D EXPANDED VINYL MUSIC PLAYER PANEL */
+    .assistive-menu {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 150px;
+      background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 28px;
+      padding: 14px;
+      box-shadow:
+        inset 4px 4px 10px rgba(255, 255, 255, 0.15),
+        inset -6px -6px 12px rgba(0, 0, 0, 0.6),
+        0 15px 35px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      transform: scale(0.7) translateY(20px);
+      pointer-events: none;
+      transform-origin: bottom right;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #assistiveTouchContainer.active .assistive-menu {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    #assistiveTouchContainer.active .assistive-orb {
+      opacity: 0;
+      transform: scale(0.5);
+      pointer-events: none;
+    }
+
+    .spin-record {
+      animation: rotateRecord 4s linear infinite;
+      animation-play-state: paused;
+    }
+
+    @keyframes rotateRecord {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .tonearm {
+      transform-origin: 20px 20px;
+      transform: rotate(0deg);
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tonearm.arm-engage { transform: rotate(24deg); }
+
+    .turntable-well {
+      width: 108px;
+      height: 108px;
+      background: #ebdcb9;
+      border-radius: 1rem;
+      box-shadow: 
+        inset 3px 3px 8px rgba(0, 0, 0, 0.4),
+        inset -2px -2px 5px rgba(255, 255, 255, 0.5);
+    }
+
+    /* ⌨️ Typewriter Cursor effect */
+    .typewriter-cursor::after {
+      content: '|';
+      animation: blink 0.8s infinite;
+      color: #3b82f6;
+      font-weight: bold;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+
+<body class="lock-scroll">
+
+  <audio id="birthdaySong" loop>
+    <source src="./song.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="hearts"></div>
+
+  <div id="scrollSign" class="transition-opacity duration-500">
+    <div class="text-3xl">⬇️</div>
+    <div class="text-md">Scroll Down</div>
+  </div>
+
+  <div id="assistiveTouchContainer">
+    <div id="assistiveOrb" class="assistive-orb" title="Tap to unfold, hold to move">
+      <span class="text-white text-2xl z-10 select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.3)]">🎵</span>
+    </div>
+
+    <div class="assistive-menu" id="assistiveMenu">
+      <span class="text-cyan-400 text-[10px] uppercase tracking-widest font-black select-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">Music Player</span>
+      
+      <div class="turntable-well flex items-center justify-center relative p-1">
+        <div class="absolute w-[90px] h-[90px] rounded-full bg-[#dfd0aa] border border-black/10 top-[8px] left-[8px] z-0 shadow-inner"></div>
+
+        <button id="musicPlayer" onclick="toggleMusic(event)" class="absolute top-[12px] left-[12px] w-[80px] h-[80px] rounded-full shadow-xl transition duration-300 focus:outline-none flex items-center justify-center bg-zinc-900 border-2 border-zinc-800 z-10" title="Toggle playback track">
+          <div id="vinylDisc" class="spin-record absolute inset-0 rounded-full flex items-center justify-center" style="background-image: repeating-radial-gradient(circle, #1a1a1a, #1a1a1a 2px, #262626 3px, #262626 5px); box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 4px 8px rgba(0,0,0,0.4);">
+            <div class="w-8 h-8 rounded-full bg-black flex items-center justify-center border border-zinc-700">
+              <div class="w-2 h-2 rounded-full bg-[#dfb76c] border border-amber-600 shadow-inner"></div>
+            </div>
+          </div>
+          <div id="controlIcon" class="absolute w-7 h-7 flex items-center justify-center drop-shadow-[0_2px_5px_rgba(0,0,0,0.75)] pointer-events-none select-none z-20">
+            <svg id="svgIcon" viewBox="0 0 100 100" class="w-full h-full">
+              <circle cx="50" cy="50" r="48" fill="#18ccfc" />
+              <path d="M38 32 C38 29.5 41 28 43 29.5 L71 46.5 C73 47.8 73 51.2 71 52.5 L43 69.5 C41 71 38 69.5 38 67Z" fill="#ffffff" />
+            </svg>
+          </div>
+        </button>
+
+        <svg id="tonearmElement" class="tonearm absolute top-0.5 right-0.5 w-[42px] h-[72px] z-30 pointer-events-none drop-shadow-[0_3px_4px_rgba(0,0,0,0.4)]" viewBox="0 0 48 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="10" fill="url(#silverGrad)" stroke="#4a4a4a" stroke-width="1"/>
+          <circle cx="24" cy="24" r="5" fill="#333333" />
+          <path d="M24 24 L24 45 L11 70" stroke="url(#silverGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="6" y="68" width="10" height="14" rx="1.5" transform="rotate(-15 11 75)" fill="#222222"/>
+          <circle cx="9" cy="74" r="1.5" fill="#ff4fa3"/>
+          <defs>
+            <linearGradient id="silverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="50%" stop-color="#b0b0b0" />
+              <stop offset="100%" stop-color="#707070" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <section class="min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="text-center flex flex-col items-center w-full max-w-2xl mt-10 sm:mt-14">
+      <h1 class="text-3xl sm:text-4xl md:text-6xl font-bold text-blue-500 mb-10 sm:mb-16 animate-pulse leading-tight">
+        A Letter For You 💌
+      </h1>
+
+      <div id="envelope" onclick="openLetter(event)" class="relative transition duration-300 scale-90 sm:scale-100 hover:scale-105 cursor-pointer">
+        <div id="envelopeBody" class="w-72 sm:w-80 h-48 sm:h-52 envelope-3d-body opacity-50 pointer-events-none cursor-not-allowed transition flex items-center justify-center">
+          <div class="envelope-3d-flap"></div>
+          <div class="text-5xl sm:text-6xl drop-shadow-[0_4px_8px_rgba(0,0,0,0.25)] select-none z-10 relative mt-4">❤️</div>
+        </div>
+      </div>
+
+      <p id="hintText" class="mt-8 sm:mt-10 text-gray-600 text-base sm:text-lg animate-bounce px-4 font-medium">
+        Tap the floating 🎵 icon to play the music!
+      </p>
+    </div>
+  </section>
+
+  <div id="letterModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center px-3 sm:px-4 z-50">
+    <div class="bg-white max-w-lg w-full max-h-[85vh] rounded-3xl shadow-2xl relative overflow-hidden flex flex-col">
+      <div class="pt-6 sm:pt-8 px-6 sm:px-8 pb-2 flex justify-between items-start">
+        <h2 class="text-2xl sm:text-3xl font-bold text-blue-500 leading-tight">Happy Birthday My Tintin ❤️</h2>
+        <button id="closeLetterBtn" onclick="closeLetter(event)" class="text-2xl sm:text-3xl text-gray-500 hover:text-black hidden transition leading-none ml-2">&times;</button>
+      </div>
+      
+      <div class="scrollable-letter flex-1 overflow-y-auto px-6 sm:px-8 pr-4 sm:pr-6 pb-8 sm:pb-10">
+        <p id="typingTarget" class="text-gray-700 text-base sm:text-lg leading-7 sm:leading-9 min-h-[100px] typewriter-cursor"></p>
+      </div>
+    </div>
+  </div>
+
+  <section id="memoriesSection" class="min-h-screen flex items-center justify-center py-16 px-4">
+    <div class="max-w-5xl w-full px-2 sm:px-4 md:px-6 relative z-10 flex flex-col gap-14">
+      
+      <div>
+        <h1 id="memoriesHeader" class="text-center text-3xl sm:text-4xl md:text-5xl font-bold text-blue-500 mb-8 md:mb-12 animate-pulse">Our Memories 💕</h1>
+        
+        <div id="memoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"></div>
+      </div>
+
+      <div class="w-full max-w-3xl mx-auto mt-4">
+        <h2 class="text-center text-2xl sm:text-3xl font-bold text-blue-500 mb-6 tracking-wide">A Special Tape For You 🎞️</h2>
+        
+        <div class="video-section-3d overflow-hidden">
+          <div class="rounded-2xl overflow-hidden shadow-inner bg-black/10 relative aspect-video w-full flex items-center justify-center">
+            <video 
+              id="cinematicVideo" 
+              class="w-full h-full object-contain rounded-2xl" 
+              src="./birthday_video.mp4" 
+              controls 
+              playsinline
+              onplay="pauseBackgroundMusic()">
+            </video>
+          </div>
+          <div class="w-full bg-white mt-4 py-3 px-4 rounded-xl shadow-inner text-center">
+            <p class="text-blue-500 font-bold text-base sm:text-lg">
+              I Loveee Youuuu Sooo Muchh❤️
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div id="modal" class="modal">
+    <div class="relative w-full max-w-[90vw] md:max-w-2xl mx-auto flex flex-col justify-center items-center px-4">
+      
+      <div class="relative modal-frame-3d flex flex-col items-center w-full">
+        <button onclick="closeModal(event)" class="absolute top-4 right-5 text-3xl font-bold text-white/80 hover:text-white drop-shadow-md z-50 transition">×</button>
+        
+        <div class="modal-photo-inset overflow-hidden w-full flex justify-center items-center">
+          <img id="modalImg" class="max-w-full max-h-[55vh] md:max-h-[65vh] object-contain rounded-xl block">
+        </div>
+        
+        <div class="w-full bg-white mt-4 py-3 px-4 rounded-xl shadow-inner">
+          <p id="modalCaption" class="text-center text-blue-500 font-bold tracking-wide text-base sm:text-lg min-h-[1.5rem]"></p>
+        </div>
+      </div>
+      
+      <button onclick="prevImage(event)" class="absolute left-0 sm:left-[-4.5rem] z-50 btn-nav-3d text-blue-500 text-2xl sm:text-4xl w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center font-bold">❮</button>
+      
+      <button onclick="nextImage(event)" class="absolute right-0 sm:right-[-4.5rem] z-50 btn-nav-3d text-blue-500 text-2xl sm:text-4xl w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center font-bold">❯</button>
+    </div>
+  </div>
+
+  <script>
+    let unlocked = false;
+
+    // 💡 ONLY IMAGE PICTURES KEPT IN THIS ARRAY GRID
+    const memories = [
+      { img: "./image1.jpg", caption: "Hatag mudi sakun ang Jacket 🧥😍" },
+      { img: "./image2.jpg", caption: "First nga lagaw sa DSB ⛰🛵" },
+      { img: "./image3.jpg", caption: "Nami di cmo kaon" },
+      { img: "./image4.jpg", caption: "Gwapo di cmo😍 " },
+      { img: "./image5.jpg", caption: "Lagaw tadi sa suba 😍" },
+      { img: "./image6.jpg", caption: "Matchy Helmet & Intercom 🫶🏼" }
+    ];
+
+    let currentIndex = 0;
+
+    // Dynamically render picture frames in your grid layout
+    function renderGrid() {
+      const grid = document.getElementById("memoriesGrid");
+      grid.innerHTML = "";
+      memories.forEach((item, index) => {
+        const frame = document.createElement("div");
+        frame.className = "frame-3d";
+        frame.setAttribute("onclick", `openModal(${index}, event)`);
+        frame.innerHTML = `
+          <img class="photo-inset" src="${item.img}">
+          <p class="text-center mt-3 text-white font-bold tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] text-sm sm:text-base">${item.caption}</p>
+        `;
+        grid.appendChild(frame);
+      });
+    }
+    window.addEventListener("DOMContentLoaded", renderGrid);
+
+    // Audio integration logic: Automatically pauses music track if user clicks play on video clip
+    function pauseBackgroundMusic() {
+      const music = document.getElementById("birthdaySong");
+      const disc = document.getElementById("vinylDisc");
+      const iconBox = document.getElementById("controlIcon");
+      const arm = document.getElementById("tonearmElement");
+
+      if (!music.paused) {
+        music.pause();
+        disc.style.animationPlayState = "paused";
+        arm.classList.remove("arm-engage");
+        iconBox.innerHTML = `
+          <svg id="svgIcon" viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="50" r="48" fill="#18ccfc" />
+            <path d="M38 32 C38 29.5 41 28 43 29.5 L71 46.5 C73 47.8 73 51.2 71 52.5 L43 69.5 C41 71 38 69.5 38 67Z" fill="#ffffff" />
+          </svg>
+        `;
+      }
+    }
+
+    const letterText = "Happy Birthday babyy 💖 \n\nIt's your day todayy!! Ahayy first bday ni upod ta duwa kag so on pagd tniii. Thank you gd sa pag abot sa kabuhii ko babyy, imagine imbis nga ma kape2 lng tni nakadto mn sa check inn oy HAHAHA but so lucky to have you baby.\n\nThank you sa mga foods wala mo gd ko gina pagutman,\nThank you sa mga small effort super appreciated gd,\nThank you sa time biskan busy ka kis ah,\nThank you sa pag inchindi permi sakun batasan,\nThank you sa ubos2 nga pagpalangga baby.\nThank you for always having my back.\n\nHappy Birthday again baby!\nEnjoy your day!\nI love you so much and I’m so lucky to have you. 🎂✨❤️";
+
+    let typewriterInterval = null;
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.animationDuration = (3 + Math.random() * 4) + "s";
+      heart.style.fontSize = (15 + Math.random() * 20) + "px";
+      document.body.appendChild(heart);
+      setTimeout(() => { heart.remove(); }, 7000);
+    }
+    setInterval(createHeart, 400);
+
+    function triggerHeartBurst(x, y) {
+      const heartCount = 8;
+      const heartEmojis = ["💖", "❤️", "💘", "✨", "💝"];
+      
+      for(let i = 0; i < heartCount; i++) {
+        const p = document.createElement("div");
+        p.classList.add("burst-heart");
+        p.innerHTML = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+        p.style.left = x + "px";
+        p.style.top = y + "px";
+
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 60 + Math.random() * 110; 
+        const targetX = Math.cos(angle) * radius;
+        const targetY = Math.sin(angle) * radius - 50;
+
+        p.style.setProperty('--tx', `${targetX}px`);
+        p.style.setProperty('--ty', `${targetY}px`);
+        
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest('.btn-nav-3d') || e.target.closest('video')) return;
+      triggerHeartBurst(e.clientX, e.clientY);
+    });
+
+    const container = document.getElementById("assistiveTouchContainer");
+    const orb = document.getElementById("assistiveOrb");
+    const menu = document.getElementById("assistiveMenu");
+
+    let isDragging = false;
+    let hasDragged = false;
+    let startX, startY;
+    let initialLeft, initialTop;
+
+    function onPointerDown(e) {
+      if (container.classList.contains("active")) return;
+      isDragging = true;
+      hasDragged = false;
+      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+      const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+      startX = clientX;
+      startY = clientY;
+      const rect = container.getBoundingClientRect();
+      initialLeft = rect.left;
+      initialTop = rect.top;
+      container.style.right = "auto";
+      container.style.bottom = "auto";
+      container.style.left = initialLeft + "px";
+      container.style.top = initialTop + "px";
+    }
+
+    function onPointerMove(e) {
+      if (!isDragging) return;
+      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+      const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+      const deltaX = clientX - startX;
+      const deltaY = clientY - startY;
+      if (Math.abs(deltaX) > 5 || Math.abs(deltaY) > 5) {
+        hasDragged = true;
+      }
+      let newLeft = initialLeft + deltaX;
+      let newTop = initialTop + deltaY;
+      const orbSize = 60;
+      newLeft = Math.max(10, Math.min(window.innerWidth - orbSize - 10, newLeft));
+      newTop = Math.max(10, Math.min(window.innerHeight - orbSize - 10, newTop));
+      container.style.left = newLeft + "px";
+      container.style.top = newTop + "px";
+
+      if (newLeft > window.innerWidth / 2) {
+        menu.style.right = "0px";
+        menu.style.left = "auto";
+        menu.style.transformOrigin = "bottom right";
+      } else {
+        menu.style.left = "0px";
+        menu.style.right = "auto";
+        menu.style.transformOrigin = "bottom left";
+      }
+      if (newTop > window.innerHeight / 2) {
+        menu.style.bottom = "0px";
+        menu.style.top = "auto";
+        if (newLeft <= window.innerWidth / 2) menu.style.transformOrigin = "bottom left";
+      } else {
+        menu.style.top = "0px";
+        menu.style.bottom = "auto";
+        if (newLeft > window.innerWidth / 2) {
+          menu.style.transformOrigin = "top right";
+        } else {
+          menu.style.transformOrigin = "top left";
+        }
+      }
+    }
+
+    function onPointerUp() {
+      if (!isDragging) return;
+      isDragging = false;
+    }
+
+    orb.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("mousemove", onPointerMove);
+    document.addEventListener("mouseup", onPointerUp);
+    orb.addEventListener("touchstart", onPointerDown, { passive: true });
+    document.addEventListener("touchmove", onPointerMove, { passive: false });
+    document.addEventListener("touchend", onPointerUp);
+
+    orb.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!hasDragged) {
+        container.classList.toggle("active");
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!container.contains(e.target)) {
+        container.classList.remove("active");
+      }
+    });
+
+    function toggleMusic(e) {
+      if(e) e.stopPropagation();
+      const music = document.getElementById("birthdaySong");
+      const disc = document.getElementById("vinylDisc");
+      const iconBox = document.getElementById("controlIcon");
+      const arm = document.getElementById("tonearmElement");
+
+      // Pause video if user manually clicks play on music
+      document.getElementById("cinematicVideo").pause();
+
+      if (music.paused) {
+        music.volume = 1;
+        arm.classList.add("arm-engage");
+        setTimeout(() => {
+          if (music.paused) {
+            music.play();
+            disc.style.animationPlayState = "running";
+          }
+        }, 400);
+        unlocked = true;
+        document.getElementById("envelopeBody").classList.remove("opacity-50", "pointer-events-none", "cursor-not-allowed");
+        document.getElementById("hintText").innerText = "Now click the envelope 💌";
+        iconBox.innerHTML = `
+          <svg id="svgIcon" viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="50" r="48" fill="#18ccfc" />
+            <rect x="35" y="30" width="10" height="40" rx="4" fill="#ffffff" />
+            <rect x="55" y="30" width="10" height="40" rx="4" fill="#ffffff" />
+          </svg>
+        `;
+      } else {
+        music.pause();
+        disc.style.animationPlayState = "paused";
+        arm.classList.remove("arm-engage");
+        iconBox.innerHTML = `
+          <svg id="svgIcon" viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="50" r="48" fill="#18ccfc" />
+            <path d="M38 32 C38 29.5 41 28 43 29.5 L71 46.5 C73 47.8 73 51.2 71 52.5 L43 69.5 C41 71 38 69.5 38 67Z" fill="#ffffff" />
+          </svg>
+        `;
+      }
+    }
+
+    function openLetter(e) {
+      if (!unlocked) return;
+      if(e) e.stopPropagation();
+      
+      const modal = document.getElementById("letterModal");
+      const target = document.getElementById("typingTarget");
+      const closeBtn = document.getElementById("closeLetterBtn");
+      const scrollableContainer = modal.querySelector('.scrollable-letter');
+      
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      container.style.display = "none";
+      
+      target.innerHTML = "";
+      target.classList.add("typewriter-cursor");
+      closeBtn.classList.add("hidden");
+      
+      if(typewriterInterval) clearInterval(typewriterInterval);
+      
+      let index = 0;
+      typewriterInterval = setInterval(() => {
+        if (index < letterText.length) {
+          const char = letterText.charAt(index);
+          if (char === "\n") {
+            target.innerHTML += "<br>";
+          } else {
+            target.innerHTML += char;
+          }
+          index++;
+          scrollableContainer.scrollTop = scrollableContainer.scrollHeight;
+        } else {
+          clearInterval(typewriterInterval);
+          target.classList.remove("typewriter-cursor");
+          closeBtn.classList.remove("hidden");
+        }
+      }, 35);
+    }
+
+    function closeLetter(e) {
+      if(e) e.stopPropagation();
+      if(typewriterInterval) clearInterval(typewriterInterval);
+      
+      const modal = document.getElementById("letterModal");
+      modal.classList.remove("flex");
+      modal.classList.add("hidden");
+      document.body.classList.remove("lock-scroll");
+      document.getElementById("memoriesSection").classList.add("show");
+      document.getElementById("scrollSign").style.display = "flex";
+      document.getElementById("scrollSign").style.opacity = "1";
+      container.style.display = "block";
+    }
+
+    window.addEventListener('scroll', () => {
+      const scrollSign = document.getElementById("scrollSign");
+      const memoriesHeader = document.getElementById("memoriesHeader");
+
+      if (scrollSign && scrollSign.style.display !== "none") {
+        const headerRect = memoriesHeader.getBoundingClientRect();
+        
+        if (headerRect.top <= window.innerHeight) {
+          scrollSign.style.opacity = "0";
+          setTimeout(() => {
+            if (scrollSign.style.opacity === "0") {
+              scrollSign.style.display = "none";
+            }
+          }, 500);
+        } else {
+          scrollSign.style.display = "flex";
+          setTimeout(() => { scrollSign.style.opacity = "1"; }, 10);
+        }
+      }
+    });
+
+    function openModal(index, e) {
+      if(e) e.stopPropagation();
+      currentIndex = index;
+      const modal = document.getElementById("modal");
+      modal.style.display = "flex";
+      container.style.display = "none";
+      updateModal();
+    }
+
+    function updateModal() {
+      document.getElementById("modalImg").src = memories[currentIndex].img;
+      document.getElementById("modalCaption").innerText = memories[currentIndex].caption;
+    }
+
+    function nextImage(e) {
+      if(e) e.stopPropagation();
+      currentIndex++;
+      if (currentIndex >= memories.length) currentIndex = 0;
+      updateModal();
+    }
+
+    function prevImage(e) {
+      if(e) e.stopPropagation();
+      currentIndex--;
+      if (currentIndex < 0) currentIndex = memories.length - 1;
+      updateModal();
+    }
+
+    function closeModal(e) {
+      if(e) e.stopPropagation();
+      document.getElementById("modal").style.display = "none";
+      container.style.display = "block";
+    }
+
+    document.getElementById("modal").addEventListener("click", (e) => {
+      if (e.target.id === "modal") closeModal(e);
+    });
+  </script>
+</body>
+</html>
